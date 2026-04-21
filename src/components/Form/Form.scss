@@ -1,0 +1,14 @@
+.form-task-goal {
+  &__btn-add {
+    background-color: #e0d7ff;
+    color: #212529;
+    border: none;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+
+    &:hover {
+      background-color: #d4c8ff;
+      color: #212529;
+    }
+  }
+}

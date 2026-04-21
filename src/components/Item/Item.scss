@@ -1,0 +1,40 @@
+.goal-card {
+  background-color: #a7ffeb;
+  border: none;
+  border-radius: 1rem;
+  box-shadow: none;
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #212529;
+  }
+
+  &__label {
+    margin-bottom: 0.25rem;
+    color: #212529;
+  }
+
+  .card-text {
+    color: #212529;
+    margin-bottom: 0.75rem;
+  }
+
+  &__btn-delete {
+    background-color: #e0d7ff !important;
+    color: #212529 !important;
+    border: none !important;
+    padding: 0.35rem 1.25rem;
+    font-size: 0.9rem;
+
+    &:hover {
+      background-color: #d4c8ff !important;
+      color: #212529 !important;
+    }
+  }
+}

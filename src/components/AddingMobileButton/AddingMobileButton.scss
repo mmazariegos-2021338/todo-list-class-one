@@ -1,0 +1,12 @@
+.adding-mobile-button {
+  background-color: #e0d7ff;
+  color: #212529;
+  border: none;
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+
+  &:hover {
+    background-color: #d4c8ff;
+    color: #212529;
+  }
+}
