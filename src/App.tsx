@@ -3,16 +3,12 @@ import { Container, Row, Col, Modal } from 'react-bootstrap';
 import { Menu } from './components/Menu/Menu';
 import { FormTaskAndGoal } from './components/Form/Form';
 import { Item } from './components/Item/Item';
-import type { GoalItemData } from './components/Item/Item';
 import { AddingMobileButton } from './components/AddingMobileButton/AddingMobileButton';
+import { useAppSelector } from './store/hooks';
 import './App.scss';
 
-const sampleGoals: GoalItemData[] = [
-  { title: 'Meta 1', description: 'Descripción 1', dueDate: '15/05/2026' },
-  { title: 'Meta 2', description: 'Descripción 2', dueDate: '20/06/2026' },
-];
-
 function App() {
+  const tasks = useAppSelector((state) => state.tasks.items);
   const [showModal, setShowModal] = useState(false);
 
   const handleOpenModal = () => setShowModal(true);
@@ -29,9 +25,13 @@ function App() {
           </Col>
           <Col xs={12} md={7}>
             <div className="goals-column">
-              {sampleGoals.map((goal, index) => (
-                <Item key={index} data={goal} />
-              ))}
+              {tasks.length === 0 ? (
+                <p className="text-muted text-center mb-0 py-4">
+                  No hay tareas aún. Agrega una meta con nombre y fecha límite.
+                </p>
+              ) : (
+                tasks.map((task) => <Item key={task.id} task={task} />)
+              )}
             </div>
           </Col>
         </Row>
@@ -46,7 +46,7 @@ function App() {
           <Modal.Title>Nueva meta</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <FormTaskAndGoal idPrefix="modal-" />
+          <FormTaskAndGoal idPrefix="modal-" onTaskAdded={handleCloseModal} />
         </Modal.Body>
       </Modal>
     </div>
