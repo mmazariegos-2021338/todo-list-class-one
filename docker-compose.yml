@@ -1,0 +1,39 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: todo-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+    container_name: todo-backend
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      PORT: 3000
+      API_KEY: my-api-key
+      MONGODB_URI: mongodb://mongo:27017/todo_list_db
+    ports:
+      - '3000:3000'
+
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ''
+        VITE_API_KEY: my-api-key
+    container_name: todo-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '8080:80'
+
+volumes:
+  mongo_data:
