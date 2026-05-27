@@ -1,14 +1,15 @@
 import { Card, Button } from 'react-bootstrap';
 import './Item.scss';
 
-export interface GoalItemData {
+export interface ItemData {
   title: string;
   description: string;
-  dueDate: string;
+  dateLabel: string;
+  dateValue: string;
 }
 
 interface ItemProps {
-  data: GoalItemData;
+  data: ItemData;
   onDelete?: () => void;
 }
 
@@ -18,9 +19,9 @@ export function Item({ data, onDelete }: ItemProps) {
       <Card.Body className="text-center">
         <Card.Title className="goal-card__title">{data.title}</Card.Title>
         <Card.Text className="goal-card__label fw-bold">Descripción</Card.Text>
-        <Card.Text>{data.description}</Card.Text>
-        <Card.Text className="goal-card__label fw-bold">Fecha de Vencimiento</Card.Text>
-        <Card.Text>{data.dueDate}</Card.Text>
+        <Card.Text>{data.description || 'Sin descripción'}</Card.Text>
+        <Card.Text className="goal-card__label fw-bold">{data.dateLabel}</Card.Text>
+        <Card.Text>{data.dateValue}</Card.Text>
         <Button
           type="button"
           variant="light"

@@ -1,36 +1,103 @@
-import { useState } from 'react';
-import { Container, Row, Col, Modal } from 'react-bootstrap';
-import { Menu } from './components/Menu/Menu';
+import { useEffect, useState } from 'react';
+import { Container, Row, Col, Modal, Alert } from 'react-bootstrap';
+import { Menu, type AppView } from './components/Menu/Menu';
 import { FormTaskAndGoal } from './components/Form/Form';
 import { Item } from './components/Item/Item';
-import type { GoalItemData } from './components/Item/Item';
 import { AddingMobileButton } from './components/AddingMobileButton/AddingMobileButton';
+import { useAppDispatch, useAppSelector } from './store/hooks';
+import { deleteGoal, fetchGoals } from './store/goalsSlice';
+import { deleteTask, fetchTasks } from './store/tasksSlice';
 import './App.scss';
 
-const sampleGoals: GoalItemData[] = [
-  { title: 'Meta 1', description: 'Descripción 1', dueDate: '15/05/2026' },
-  { title: 'Meta 2', description: 'Descripción 2', dueDate: '20/06/2026' },
-];
+function formatDate(date?: string) {
+  if (!date) {
+    return 'Sin fecha';
+  }
+
+  return new Date(date).toLocaleDateString('es-MX');
+}
 
 function App() {
+  const dispatch = useAppDispatch();
   const [showModal, setShowModal] = useState(false);
+  const [activeView, setActiveView] = useState<AppView>('goals');
+
+  const { items: goals, loading: goalsLoading, error: goalsError } = useAppSelector(
+    (state) => state.goals,
+  );
+  const { items: tasks, loading: tasksLoading, error: tasksError } = useAppSelector(
+    (state) => state.tasks,
+  );
+
+  const isGoalsView = activeView === 'goals';
+  const items = isGoalsView ? goals : tasks;
+  const loading = isGoalsView ? goalsLoading : tasksLoading;
+  const error = isGoalsView ? goalsError : tasksError;
+
+  useEffect(() => {
+    dispatch(fetchGoals());
+    dispatch(fetchTasks());
+  }, [dispatch]);
 
   const handleOpenModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
 
+  const handleDelete = (id?: string) => {
+    if (!id) {
+      return;
+    }
+
+    if (isGoalsView) {
+      dispatch(deleteGoal(id));
+      return;
+    }
+
+    dispatch(deleteTask(id));
+  };
+
   return (
     <div className="App">
-      <Menu />
+      <Menu activeView={activeView} onViewChange={setActiveView} />
 
       <Container className="py-4 app-main">
+        {error && (
+          <Alert variant="danger" className="mb-3">
+            {error}
+          </Alert>
+        )}
+
         <Row className="g-4 align-items-start">
           <Col md={5} className="d-none d-md-block">
-            <FormTaskAndGoal idPrefix="desktop-" />
+            <FormTaskAndGoal
+              idPrefix="desktop-"
+              mode={isGoalsView ? 'goal' : 'task'}
+            />
           </Col>
           <Col xs={12} md={7}>
             <div className="goals-column">
-              {sampleGoals.map((goal, index) => (
-                <Item key={index} data={goal} />
+              {loading && items.length === 0 && <p>Cargando...</p>}
+              {!loading && items.length === 0 && (
+                <p>No hay {isGoalsView ? 'metas' : 'tareas'} registradas.</p>
+              )}
+              {items.map((item) => (
+                <Item
+                  key={item._id}
+                  data={{
+                    title: item.title,
+                    description: item.description,
+                    dateLabel: isGoalsView ? 'Fecha de Vencimiento' : 'Fecha límite',
+                    dateValue: formatDate(
+                      isGoalsView
+                        ? 'targetDate' in item
+                          ? item.targetDate
+                          : undefined
+                        : 'dueDate' in item
+                          ? item.dueDate
+                          : undefined,
+                    ),
+                  }}
+                  onDelete={() => handleDelete(item._id)}
+                />
               ))}
             </div>
           </Col>
@@ -43,10 +110,14 @@ function App() {
 
       <Modal show={showModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
-          <Modal.Title>Nueva meta</Modal.Title>
+          <Modal.Title>{isGoalsView ? 'Nueva meta' : 'Nueva tarea'}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <FormTaskAndGoal idPrefix="modal-" />
+          <FormTaskAndGoal
+            idPrefix="modal-"
+            mode={isGoalsView ? 'goal' : 'task'}
+            onSuccess={handleCloseModal}
+          />
         </Modal.Body>
       </Modal>
     </div>
